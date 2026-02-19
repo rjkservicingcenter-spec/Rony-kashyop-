@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rony's Movie World</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+body{
+margin:0;
+font-family:'Poppins',sans-serif;
+background:#0d0d0d;
+color:#fff;
+}
+header{
+background:linear-gradient(90deg,#ff0000,#b30000);
+padding:20px;
+text-align:center;
+font-size:28px;
+font-weight:700;
+letter-spacing:2px;
+}
+.search-bar{
+text-align:center;
+padding:15px;
+}
+.search-bar input{
+padding:10px;
+width:70%;
+max-width:400px;
+border:none;
+border-radius:20px;
+outline:none;
+}
+.search-bar button{
+padding:10px 20px;
+border:none;
+border-radius:20px;
+background:red;
+color:white;
+cursor:pointer;
+margin-left:5px;
+}
+.movie-container{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:20px;
+padding:20px;
+}
+.movie-card{
+background:#1c1c1c;
+border-radius:15px;
+overflow:hidden;
+box-shadow:0 0 10px rgba(255,0,0,0.3);
+transition:0.3s;
+}
+.movie-card:hover{
+transform:scale(1.05);
+}
+.movie-card img{
+width:100%;
+height:300px;
+object-fit:cover;
+}
+.movie-info{
+padding:10px;
+}
+.movie-info h3{
+margin:5px 0;
+font-size:16px;
+}
+button.watch{
+background:red;
+color:white;
+border:none;
+padding:8px 12px;
+border-radius:8px;
+cursor:pointer;
+margin-top:5px;
+}
+#popup{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+display:none;
+justify-content:center;
+align-items:center;
+}
+#popup iframe{
+width:80%;
+height:60%;
+border:none;
+border-radius:10px;
+}
+#popup span{
+position:absolute;
+top:20px;
+right:40px;
+font-size:30px;
+cursor:pointer;
+}
+footer{
+text-align:center;
+padding:15px;
+background:#111;
+}
+</style>
+</head>
+<body>
+
+<header>🎬 RONY'S MOVIE WORLD</header>
+
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Search Hindi Movies...">
+<button onclick="searchMovie()">Search</button>
+</div>
+
+<div class="movie-container" id="movies"></div>
+
+<div id="popup">
+<span onclick="closePopup()">✖</span>
+<iframe id="trailerFrame"></iframe>
+</div>
+
+<footer>© 2026 Rony's Movie World | Powered by TMDB</footer>
+
+<script>
+const API_KEY="YOUR_TMDB_API_KEY";
+const IMG_PATH="https://image.tmdb.org/t/p/w500";
+const BASE_URL="https://api.themoviedb.org/3";
+
+async function getMovies(){
+const res=await fetch(`${BASE_URL}/discover/movie?api_key=${API_KEY}&with_original_language=hi&sort_by=release_date.desc`);
+const data=await res.json();
+showMovies(data.results);
+}
+
+function showMovies(movies){
+const moviesEl=document.getElementById("movies");
+moviesEl.innerHTML="";
+movies.forEach(movie=>{
+const div=document.createElement("div");
+div.classList.add("movie-card");
+div.innerHTML=`
+<img src="${IMG_PATH+movie.poster_path}">
+<div class="movie-info">
+<h3>${movie.title}</h3>
+<p>⭐ ${movie.vote_average} | 📅 ${movie.release_date}</p>
+<button class="watch" onclick="getTrailer(${movie.id})">Watch Trailer</button>
+</div>
+`;
+moviesEl.appendChild(div);
+});
+}
+
+async function getTrailer(id){
+const res=await fetch(`${BASE_URL}/movie/${id}/videos?api_key=${API_KEY}`);
+const data=await res.json();
+const trailer=data.results.find(v=>v.type==="Trailer");
+if(trailer){
+document.getElementById("popup").style.display="flex";
+document.getElementById("trailerFrame").src=`https://www.youtube.com/embed/${trailer.key}`;
+}
+}
+
+function closePopup(){
+document.getElementById("popup").style.display="none";
+document.getElementById("trailerFrame").src="";
+}
+
+async function searchMovie(){
+const query=document.getElementById("searchInput").value;
+const res=await fetch(`${BASE_URL}/search/movie?api_key=${API_KEY}&query=${query}`);
+const data=await res.json();
+showMovies(data.results);
+}
+
+getMovies();
+</script>
+
+</body>
+</html>
